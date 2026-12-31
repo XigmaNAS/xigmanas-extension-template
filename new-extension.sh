@@ -1,7 +1,7 @@
 #!/bin/sh
 # Turns this template into your extension, once, in the folder of the new repository:
 #   sh new-extension.sh <name> "<Title>"      for example: sh new-extension.sh syncthing "Syncthing"
-# The repository on GitHub is expected to be rucko24/xigmanas-<name>-extension.
+# The repository on GitHub is expected to be XigmaNAS/xigmanas-<name>-extension.
 set -eu
 cd "$(dirname "$0")"
 

@@ -1,7 +1,7 @@
 # My Extension extension for XigmaNAS
 
-[![ci](https://github.com/rucko24/xigmanas-myext-extension/actions/workflows/ci.yml/badge.svg)](https://github.com/rucko24/xigmanas-myext-extension/actions/workflows/ci.yml)
-[![release](https://img.shields.io/github/v/release/rucko24/xigmanas-myext-extension)](https://github.com/rucko24/xigmanas-myext-extension/releases/latest)
+[![ci](https://github.com/XigmaNAS/xigmanas-myext-extension/actions/workflows/ci.yml/badge.svg)](https://github.com/XigmaNAS/xigmanas-myext-extension/actions/workflows/ci.yml)
+[![release](https://img.shields.io/github/v/release/XigmaNAS/xigmanas-myext-extension)](https://github.com/XigmaNAS/xigmanas-myext-extension/releases/latest)
 
 <!-- template -->
 ## This is a template
@@ -53,7 +53,7 @@ Extensions > My Extension in the WebGUI:
 On the NAS, as root, writing your pool or disk instead of `MYPOOL`:
 
 ```sh
-mkdir -p /mnt/MYPOOL/extensions/myext && cd /mnt/MYPOOL/extensions/myext && fetch -o myext.tar.gz https://github.com/rucko24/xigmanas-myext-extension/releases/latest/download/myext.tar.gz && tar -xzf myext.tar.gz --strip-components 1 && rm myext.tar.gz && sh myext-ext install
+mkdir -p /mnt/MYPOOL/extensions/myext && cd /mnt/MYPOOL/extensions/myext && fetch -o myext.tar.gz https://github.com/XigmaNAS/xigmanas-myext-extension/releases/latest/download/myext.tar.gz && tar -xzf myext.tar.gz --strip-components 1 && rm myext.tar.gz && sh myext-ext install
 ```
 
 ## A release

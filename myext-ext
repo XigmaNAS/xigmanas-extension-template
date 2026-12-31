@@ -12,7 +12,7 @@ WWW=${ROOT}/usr/local/www
 RUN=${ROOT}/var/run
 LOG=${ROOT}/var/log/myext.log
 PIDFILE=${RUN}/myext-ext.pid
-API="https://api.github.com/repos/rucko24/xigmanas-myext-extension/releases/latest"
+API="https://api.github.com/repos/XigmaNAS/xigmanas-myext-extension/releases/latest"
 UPGRADE=${RUN}/myext-ext-upgrade
 
 die() { echo "myext-ext: $*" >&2; exit 1; }

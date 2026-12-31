@@ -10,7 +10,7 @@ $folder = dirname(__DIR__);
 $script = $folder . '/myext-ext';
 // the folder where "myext-ext upgrade" tells how far it is
 $upgrade = '/var/run/myext-ext-upgrade';
-$repository = 'https://github.com/rucko24/xigmanas-myext-extension';
+$repository = 'https://github.com/XigmaNAS/xigmanas-myext-extension';
 $labels = ['start' => 'Start service','stop' => 'Stop service'];
 $run = fn(string $arguments) : string => '/bin/sh ' . escapeshellarg($script) . ' ' . $arguments;
 $log = function() : string {
