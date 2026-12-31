@@ -1,0 +1,6 @@
+#!/bin/sh
+# The program of the extension: replace it with yours. This one only writes a line now and then.
+while :; do
+	echo "$(date '+%F %T') still here"
+	sleep 10
+done

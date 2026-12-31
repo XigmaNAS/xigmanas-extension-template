@@ -1,0 +1,8 @@
+/* the log scrolls on its own, the tabs stay where they are */
+.myext-box {
+	box-sizing: border-box;
+	height: calc(100vh - 185px);
+	min-height: 15rem;
+	margin: 0;
+	overflow: auto;
+}

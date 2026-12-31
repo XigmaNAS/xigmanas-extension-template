@@ -1,0 +1,205 @@
+#!/bin/sh
+#
+# My Extension for XigmaNAS. Everything which has to survive a reboot stays in the folder of this
+# script, /usr/local is rebuilt by "start" (embedded systems).
+#
+# myext-ext install | start | stop | boot | version | upgrade | refresh | remove [--delete-folder]
+
+DIR=$(cd "$(dirname "$(realpath "$0")")" && pwd)
+ROOT=${MYEXT_ROOT:-}
+STATE=${DIR}/state
+WWW=${ROOT}/usr/local/www
+RUN=${ROOT}/var/run
+LOG=${ROOT}/var/log/myext.log
+PIDFILE=${RUN}/myext-ext.pid
+API="https://api.github.com/repos/rucko24/xigmanas-myext-extension/releases/latest"
+UPGRADE=${RUN}/myext-ext-upgrade
+
+die() { echo "myext-ext: $*" >&2; exit 1; }
+
+link_files() {
+	mkdir -p "${WWW}/ext/myext" "${STATE}"
+	ln -sf "${DIR}/gui/myext_ext.php" "${WWW}/myext_ext.php"
+	for _file in menu.inc myext.css myext.js; do
+		ln -sf "${DIR}/gui/ext/myext/${_file}" "${WWW}/ext/myext/${_file}"
+	done
+}
+
+unlink_files() {
+	rm -f "${WWW}/myext_ext.php" "${WWW}/ext/myext/menu.inc" "${WWW}/ext/myext/myext.css" "${WWW}/ext/myext/myext.js"
+	rmdir "${WWW}/ext/myext" 2>/dev/null
+}
+
+is_running() { [ -f "${PIDFILE}" ] && pgrep -F "${PIDFILE}" >/dev/null 2>&1; }
+
+# daemon starts the program again when it ends
+start_service() {
+	is_running && return 0
+	mkdir -p "${RUN}" "$(dirname "${LOG}")"
+	daemon -f -P "${PIDFILE}" -r -o "${LOG}" /bin/sh "${DIR}/bin/myext-service" || die "the service did not start"
+}
+
+stop_service() {
+	is_running || return 0
+	pkill -F "${PIDFILE}"
+	for _i in 1 2 3 4 5 6 7 8 9 10; do is_running || break; sleep 1; done
+	rm -f "${PIDFILE}"
+}
+
+# the last release on GitHub: VERSION URL SIZE
+latest_release() {
+	fetch -q -T 15 -o - "${API}" 2> /dev/null | php -r '
+		$release = json_decode(stream_get_contents(STDIN),true);
+		$version = ltrim((string)($release["tag_name"] ?? ""),"v");
+		if(!preg_match("/\A[0-9][0-9.]*\z/",$version)) exit(1);
+		foreach($release["assets"] ?? [] as $asset) {
+			if($asset["name"] === "myext.tar.gz") {
+				exit($version . " " . $asset["browser_download_url"] . " " . (int)$asset["size"] . "\n");
+			}
+		}
+		echo $version," ",$release["tarball_url"]," 0\n";'
+}
+
+newer() {
+	[ "$1" != "$2" ] && [ "$(printf '%s\n%s\n' "$1" "$2" | sort -V | tail -n 1)" = "$2" ]
+}
+
+# the version in use and the one which "upgrade" would install, "-" when GitHub does not answer
+version() {
+	_used=$(cat "${DIR}/version" 2> /dev/null || echo 0)
+	_offered=$(latest_release | cut -d ' ' -f 1)
+	if [ -z "${_offered}" ]; then
+		_offered="-"
+	elif ! newer "${_used}" "${_offered}"; then
+		_offered="${_used}"
+	fi
+	echo "${_used} ${_offered}"
+}
+
+# download URL SIZE FILE: an interrupted download goes on where it stopped, also the next time.
+download() {
+	_try=0
+	while [ ${_try} -lt 5 ]; do
+		_try=$((_try + 1))
+		if [ "$2" -eq 0 ]; then
+			rm -f "$3"
+			fetch -q -T 30 -o "$3" "$1" && return 0
+		else
+			_have=$(stat -f %z "$3" 2> /dev/null || echo 0)
+			[ "${_have}" -ne "$2" ] || return 0
+			[ "${_have}" -lt "$2" ] || rm -f "$3"
+			fetch -q -r -T 30 -o "$3" "$1"
+		fi
+		sleep 2
+	done
+	[ "$2" -ne 0 ] && [ "$(stat -f %z "$3" 2> /dev/null)" = "$2" ]
+}
+
+step() { echo "$1" >> "${UPGRADE}/log"; }
+
+failed() {
+	step "$1"
+	echo error > "${UPGRADE}/state"
+	logger -t myext "update failed: $1"
+	return 1
+}
+
+# Replaces the files of the extension with those of the last release, the settings stay.
+# The WebGUI follows it in ${UPGRADE}.
+upgrade() {
+	mkdir -p "${UPGRADE}" || return 1
+	: > "${UPGRADE}/log"
+	echo running > "${UPGRADE}/state"
+	[ ! -e "${DIR}/.git" ] || { failed "This folder is a git repository, update it with git."; return 1; }
+	_old=$(cat "${DIR}/version" 2> /dev/null || echo 0)
+	_release=$(latest_release)
+	[ -n "${_release}" ] || { failed "GitHub does not answer or has no release, try again later."; return 1; }
+	read -r _new _url _size <<- EOF
+		${_release}
+	EOF
+	# never go back to an older version
+	if ! newer "${_old}" "${_new}"; then
+		step "Version ${_old} is the newest one."
+		echo current > "${UPGRADE}/state"
+		return 0
+	fi
+	_package="${UPGRADE}/package-${_new}.tar.gz"
+	# the part of this version which is here is kept, other versions are not
+	find "${UPGRADE}" -name 'package*' ! -name "package-${_new}.tar.gz" -delete
+	rm -rf "${UPGRADE:?}/new"
+	mkdir "${UPGRADE}/new" || { failed "Cannot write in ${UPGRADE}."; return 1; }
+	step "Downloading..."
+	download "${_url}" "${_size}" "${_package}" || { failed "The download failed, try again: it goes on where it stopped."; return 1; }
+	tar -xzf "${_package}" -C "${UPGRADE}/new" --strip-components 1 || { rm -f "${_package}"; failed "The download is damaged, try again."; return 1; }
+	step "Checking..."
+	for _file in version myext-ext postinit.php gui/myext_ext.php bin/myext-service; do
+		[ -s "${UPGRADE}/new/${_file}" ] || { failed "The download has no ${_file}."; return 1; }
+	done
+	sh -n "${UPGRADE}/new/myext-ext" || { failed "The new script has errors."; return 1; }
+	find "${UPGRADE}/new" -name '*.php' -o -name '*.inc' | while read -r _file; do
+		php -l "${_file}" > /dev/null 2>&1 || exit 1
+	done || { failed "The new pages have errors."; return 1; }
+	[ "$(cat "${UPGRADE}/new/version")" = "${_new}" ] || { failed "The download is not version ${_new}."; return 1; }
+	step "Installing ${_new}..."
+	for _folder in gui bin; do
+		rm -rf "${DIR:?}/${_folder:?}"
+		cp -R "${UPGRADE}/new/${_folder}" "${DIR}/${_folder}" || { failed "Cannot copy the new files, run the install command of the README."; return 1; }
+	done
+	# a new file each time: this script is running
+	for _file in CHANGELOG LICENSE README.md version postinit.php myext-ext; do
+		cp -p "${UPGRADE}/new/${_file}" "${DIR}/${_file}.new" && mv "${DIR}/${_file}.new" "${DIR}/${_file}"
+	done
+	sh "${DIR}/myext-ext" refresh >> "${UPGRADE}/log" 2>&1 || { failed "The new version could not be set up."; return 1; }
+	rm -rf "${UPGRADE:?}/new" "${_package:?}"
+	step "Updated to ${_new}."
+	echo "done" > "${UPGRADE}/state"
+	logger -t myext "updated from ${_old} to ${_new}"
+}
+
+settings() {
+	env MYEXT_ACTION="$1" MYEXT_COMMAND="${DIR}/myext-ext boot" php-cgi -q "${DIR}/postinit.php"
+}
+
+# only when nothing else is in it
+delete_folder() {
+	for _entry in "${DIR}"/* "${DIR}"/.[!.]*; do
+		[ -e "${_entry}" ] || continue
+		case "${_entry##*/}" in
+			.git|.github|.gitignore|.idea|*.iml|sonar-project.properties|.sonarcloud.properties|CHANGELOG|LICENSE|README.md|version|postinit.php|myext-ext|bin|gui|docs|tests|state) ;;
+			*)
+				echo "myext-ext: ${DIR} has other files (${_entry##*/}), it was not deleted" >&2
+				logger -t myext "${DIR} has other files, it was not deleted"
+				return 1 ;;
+		esac
+	done
+	cd / && rm -rf "${DIR:?}"
+}
+
+case "$1" in
+	install)
+		link_files
+		rm -f "${STATE}/stopped"
+		start_service
+		settings add || die "the start task could not be saved"
+		echo "My Extension is installed. Open Extensions > My Extension in the WebGUI."
+		if grep -q "<disableextensionmenu" /conf/config.xml; then
+			echo "The Extensions menu is hidden: enable it in System > Advanced."
+		fi
+		;;
+	boot) link_files; [ -f "${STATE}/stopped" ] || start_service ;;
+	start) link_files; rm -f "${STATE}/stopped"; start_service ;;
+	stop) mkdir -p "${STATE}"; touch "${STATE}/stopped"; stop_service ;;
+	remove)
+		stop_service
+		settings remove
+		unlink_files
+		echo "Removed. The settings are kept in ${STATE}."
+		if [ "$2" = "--delete-folder" ]; then
+			delete_folder
+		fi
+		;;
+	version) version ;;
+	upgrade) upgrade ;;
+	refresh) link_files; settings add ;;
+	*) die "usage: myext-ext install|start|stop|boot|version|upgrade|refresh|remove" ;;
+esac

@@ -1,0 +1,7 @@
+state/
+upgrade/
+log/
+.idea/
+*.iml
+tests/vendor/
+tests/.phpunit.cache/
