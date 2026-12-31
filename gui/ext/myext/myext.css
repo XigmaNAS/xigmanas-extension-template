@@ -1,4 +1,11 @@
-/* the log scrolls on its own, the tabs stay where they are */
+/* the sidebar of the store, on the left of the page */
+.myext-layout { display: grid; grid-template-columns: 180px minmax(0,1fr); gap: 12px; align-items: start; }
+.myext-sidebar { display: flex; flex-direction: column; gap: 2px; padding: 12px 8px; background: #f8f9fa; border: 1px solid #e9ecef; border-radius: 8px; }
+.myext-sidebar a { padding: 7px 10px; border-radius: 6px; color: #333; text-decoration: none; }
+.myext-sidebar a:hover { background: #eef1f4; }
+.myext-sidebar a.active { background: #e7f0fb; color: #2b62b3; font-weight: bold; }
+@media (max-width: 700px) { .myext-layout { grid-template-columns: 1fr; } }
+/* the log scrolls on its own, the sidebar stays where it is */
 .myext-box {
 	box-sizing: border-box;
 	height: calc(100vh - 185px);

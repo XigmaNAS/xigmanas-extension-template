@@ -8,7 +8,7 @@ $(window).on('load',async function() {
 		window.neverReloaded = true;
 		await wait(500);
 		seen.tab_at_start = visible();
-		$('#tabnav a[href="#maintenance"]')[0].click();
+		$('.myext-sidebar a[href="#maintenance"]')[0].click();
 		seen.tab_clicked = visible();
 		$('[data-myext-action="refresh"]')[0].click();
 		await wait(800);

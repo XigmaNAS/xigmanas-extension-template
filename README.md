@@ -19,6 +19,25 @@ Then:
 2. `gui/<name>_ext.php`: what the **Settings** tab shows.
 3. `<name>-ext`: the commands the page needs, and the files `delete_folder` expects.
 4. `tests/`: add the tests of what you wrote.
+5. `catalog.json` and `icon.svg`: how the store shows it.
+
+### Minimum requirements
+
+To be listed in the store (OneButtonInstaller) an extension has:
+
+- One script, `<name>-ext`, with `install`, `upgrade` and `remove`.
+- A clean removal: no links, menu entry or start task left.
+- Everything in a folder of a pool, no file of XigmaNAS changed, and it works after a reboot.
+- A page with the sidebar, which changes section without reloading.
+- Downloads which check the certificate (`fetch` without `--no-verify-peer`).
+- `README.md`, `LICENSE`, `CHANGELOG` and `version`.
+- `catalog.json` and `icon.svg`, with the versions of XigmaNAS it was tried on.
+- Checks in CI: syntax and tests.
+
+To list it, send a pull request to the store which adds the content of `catalog.json` to its
+`extensions.json` and the icon as `ext/icons/<name>.svg`. Its commands run as root, somebody
+reviews them before accepting.
+
 <!-- /template -->
 
 ## What it does

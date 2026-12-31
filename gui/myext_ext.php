@@ -84,11 +84,12 @@ $pgtitle = [gettext('Extensions'),'My Extension'];
 include 'fbegin.inc';
 ?>
 <link href="/ext/myext/myext.css?v=<?=(int)@filemtime(__DIR__ . '/ext/myext/myext.css');?>" rel="stylesheet" type="text/css">
-<table id="area_navigator"><tbody><tr><td class="tabnavtbl"><ul id="tabnav">
+<div class="myext-layout">
+<nav class="myext-sidebar">
 <?php foreach(['settings' => 'Settings','log' => 'Log','maintenance' => 'Maintenance'] as $tab => $title):?>
-	<li class="<?=$tab === 'settings' ? 'tabact' : 'tabinact';?>"><a href="#<?=$tab;?>"><span><?=$title;?></span></a></li>
+	<a class="<?=$tab === 'settings' ? 'active' : '';?>" href="#<?=$tab;?>"><?=$title;?></a>
 <?php endforeach;?>
-</ul></td></tr></tbody></table>
+</nav>
 <form action="myext_ext.php" method="post" name="iform" id="iform" class="pagecontent"><div class="area_data_top"></div><div id="area_data_frame">
 
 <div data-myext-tab="settings">
@@ -159,6 +160,7 @@ include 'fbegin.inc';
 
 <?php include 'formend.inc';?>
 </div><div class="area_data_pot"></div></form>
+</div>
 <script>
 var myextTexts = <?=json_encode($texts,JSON_HEX_TAG);?>;
 </script>

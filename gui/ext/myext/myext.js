@@ -1,4 +1,4 @@
-// tabs without loading the page again, the log and the maintenance buttons
+// sidebar without loading the page again, the log and the maintenance buttons
 $(function() {
 	var texts = myextTexts;
 	var show = function(name) {
@@ -8,15 +8,12 @@ $(function() {
 		$('[data-myext-tab]').each(function() {
 			$(this).prop('hidden',$(this).attr('data-myext-tab') !== name);
 		});
-		$('#tabnav a').each(function() {
-			var mine = $(this).attr('href') === '#' + name;
-			$(this).parent().toggleClass('tabact',mine).toggleClass('tabinact',!mine);
+		$('.myext-sidebar a').each(function() {
+			$(this).toggleClass('active',$(this).attr('href') === '#' + name);
 		});
 	};
-	$('#tabnav a').on('click',function(event) {
+	$('.myext-sidebar a').on('click',function(event) {
 		event.preventDefault();
-		// XigmaNAS shows its spinner on a click in a tab bar, it waits for a new page
-		event.stopPropagation();
 		history.replaceState(null,'',$(this).attr('href'));
 		show($(this).attr('href').substring(1));
 	});

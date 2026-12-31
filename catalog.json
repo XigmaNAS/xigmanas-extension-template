@@ -1,0 +1,12 @@
+{
+	"id": "myext",
+	"name": "My Extension",
+	"channel": "beta",
+	"version": "1.x",
+	"category": "tools",
+	"description": "What My Extension does, in one sentence.<br><br>What else a person should know before installing it.",
+	"command": "mkdir -p myext && cd myext && fetch -o myext.tar.gz https://github.com/rucko24/xigmanas-myext-extension/releases/latest/download/myext.tar.gz && tar -xzf myext.tar.gz --strip-components 1 && rm myext.tar.gz && sh myext-ext install",
+	"script": "",
+	"url": "https://github.com/rucko24/xigmanas-myext-extension",
+	"tested": ["15.2"]
+}
