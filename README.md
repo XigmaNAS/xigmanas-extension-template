@@ -1,9 +1,8 @@
 # My Extension extension for XigmaNAS
 
-[![ci](https://github.com/XigmaNAS/xigmanas-myext-extension/actions/workflows/ci.yml/badge.svg)](https://github.com/XigmaNAS/xigmanas-myext-extension/actions/workflows/ci.yml)
-[![release](https://img.shields.io/github/v/release/XigmaNAS/xigmanas-myext-extension)](https://github.com/XigmaNAS/xigmanas-myext-extension/releases/latest)
-
 <!-- template -->
+[![ci](https://github.com/XigmaNAS/xigmanas-extension-template/actions/workflows/ci.yml/badge.svg)](https://github.com/XigmaNAS/xigmanas-extension-template/actions/workflows/ci.yml)
+
 ## This is a template
 
 A starting point for XigmaNAS extensions. On GitHub press **Use this template**, name the repository

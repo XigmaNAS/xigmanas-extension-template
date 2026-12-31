@@ -14,6 +14,13 @@ upper=$(echo "${name}" | tr '[:lower:]' '[:upper:]')
 
 # the part of the README about the template goes away
 sed '/<!-- template -->/,/<!-- \/template -->/d' README.md > README.new && mv README.new README.md
+# the badges of the new repository, under the title
+repo="https://github.com/XigmaNAS/xigmanas-${name}-extension"
+awk -v repo="${repo}" '{ print } NR == 1 {
+	print ""
+	print "[![ci](" repo "/actions/workflows/ci.yml/badge.svg)](" repo "/actions/workflows/ci.yml)"
+	print "[![release](https://img.shields.io/github/v/release/" substr(repo,20) ")](" repo "/releases/latest)"
+}' README.md > README.new && mv README.new README.md
 find . -type f ! -path './.git/*' ! -path './tests/vendor/*' ! -name new-extension.sh | while read -r file; do
 	sed -e "s/My Extension/${title}/g" -e "s/myext/${name}/g" -e "s/MYEXT/${upper}/g" "${file}" > "${file}.new"
 	cat "${file}.new" > "${file}"
